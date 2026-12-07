@@ -1,0 +1,32 @@
+# Python
+.venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.ruff_cache/
+*.egg-info/
+
+# Local databases / scratch
+*.duckdb
+*.duckdb.wal
+tmp/
+mlruns/
+
+# Secrets and local config (never commit)
+.env
+.env.*
+*.pem
+*.pfx
+local.settings.json
+.databricks/
+.claude/settings.local.json
+
+# Editors / OS
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+
+# Power BI binaries are not committed (design specs only)
+*.pbix
+*.pbit

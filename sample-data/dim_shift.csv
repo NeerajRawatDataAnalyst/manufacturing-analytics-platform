@@ -1,0 +1,4 @@
+shift_code,shift_name,start_time,end_time,crosses_midnight
+A,Shift A,06:00,14:00,0
+B,Shift B,14:00,22:00,0
+C,Shift C,22:00,06:00,1

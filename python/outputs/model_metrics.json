@@ -1,0 +1,74 @@
+{
+  "predictive_maintenance": {
+    "status": "measured on synthetic test set (Oct-Dec 2025), model never saw it during training/threshold selection",
+    "label": "failure (corrective WO) within next 48 h; scored on RUNNING hours only",
+    "split": {
+      "train": "2025-01-01..2025-07-29 (embargo 48h)",
+      "validation": "2025-08-01..2025-09-28 (embargo 48h)",
+      "test": "2025-10-01..2025-12-31"
+    },
+    "rows": {
+      "train": 137085,
+      "validation": 37601,
+      "test": 55924
+    },
+    "positive_rate": {
+      "train": 0.0347,
+      "test": 0.046
+    },
+    "n_features": 30,
+    "model": "HistGradientBoostingClassifier(class_weight='balanced')",
+    "threshold_from_validation": 0.734,
+    "test_hourly": {
+      "pr_auc": 0.7382,
+      "precision": 0.9112,
+      "recall": 0.6462,
+      "f1": 0.7561,
+      "false_alert_hours_per_1000_running_hours": 2.9
+    },
+    "baseline_vibration_zscore_rule": {
+      "pr_auc": 0.293,
+      "precision": 0.3278,
+      "recall": 0.5898
+    },
+    "test_event_level": {
+      "failures_in_test": 73,
+      "event_recall_all": 0.7534,
+      "event_recall_with_precursor": 1.0,
+      "event_recall_sudden_trips": 0.0,
+      "median_alert_lead_hours": 38.9,
+      "by_mode_recall": {
+        "BEARING": 1.0,
+        "ELECTRICAL": 1.0,
+        "FLUID": 1.0,
+        "TRIP": 0.0
+      }
+    },
+    "top5_machines_by_risk_last_24_running_hours": {
+      "M16": 0.2682,
+      "M39": 0.2204,
+      "M02": 0.0719,
+      "M30": 0.0136,
+      "M13": 0.0119
+    },
+    "anomalies_robust_z_gt4_vibration_running_hours": 13706
+  },
+  "production_forecast": {
+    "target": "daily good units, all plants",
+    "train": "2025-01-01..2025-09-30",
+    "test": "2025-10-01..2025-12-31",
+    "seasonal_naive_t-7": {
+      "mape": 0.0636,
+      "wape": 0.148
+    },
+    "holt_winters_additive": {
+      "mape": 0.0955,
+      "wape": 0.1703
+    },
+    "linear_regression_on_mps_plan": {
+      "mape": 0.048,
+      "wape": 0.0455
+    },
+    "note": "Holt-Winters cannot know the Christmas shutdown (Dec 24-31) in the test window; the MPS-conditioned regression can, which is why production forecasts should be conditioned on the plan."
+  }
+}

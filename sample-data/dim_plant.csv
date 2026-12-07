@@ -1,0 +1,4 @@
+plant_id,plant_name,region,shift_pattern
+P1,Plant 1 - Precision Machining,North,3x8 Mon-Fri + 2x8 Sat
+P2,Plant 2 - Stamping & Assembly,Central,3x8 Mon-Fri + 2x8 Sat
+P3,Plant 3 - Packaging,South,2x8 Mon-Fri

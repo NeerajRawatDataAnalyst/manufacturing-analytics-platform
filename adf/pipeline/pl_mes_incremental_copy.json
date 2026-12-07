@@ -1,0 +1,130 @@
+{
+  "name": "pl_mes_incremental_copy",
+  "properties": {
+    "description": "Watermark-based incremental copy of on-prem MES / CMMS / ERP SQL tables via the plant self-hosted IR into the ADLS landing zone (Parquet). Driven by the etl.watermark control table.",
+    "activities": [
+      {
+        "name": "Get table list",
+        "type": "Lookup",
+        "policy": { "timeout": "0.00:10:00", "retry": 2, "retryIntervalInSeconds": 60 },
+        "typeProperties": {
+          "source": {
+            "type": "AzureSqlSource",
+            "sqlReaderQuery": {
+              "value": "SELECT source_system, source_schema, source_table, watermark_column, watermark_value, target_entity FROM etl.watermark WHERE is_enabled = 1 AND plant_id = '@{pipeline().parameters.plantId}'",
+              "type": "Expression"
+            }
+          },
+          "dataset": { "referenceName": "ds_control_watermark", "type": "DatasetReference" },
+          "firstRowOnly": false
+        }
+      },
+      {
+        "name": "For each table",
+        "type": "ForEach",
+        "dependsOn": [ { "activity": "Get table list", "dependencyConditions": [ "Succeeded" ] } ],
+        "typeProperties": {
+          "items": { "value": "@activity('Get table list').output.value", "type": "Expression" },
+          "isSequential": false,
+          "batchCount": 4,
+          "activities": [
+            {
+              "name": "Get new watermark",
+              "type": "Lookup",
+              "policy": { "timeout": "0.00:10:00", "retry": 2, "retryIntervalInSeconds": 60 },
+              "typeProperties": {
+                "source": {
+                  "type": "SqlServerSource",
+                  "sqlReaderQuery": {
+                    "value": "SELECT CONVERT(varchar(30), MAX([@{item().watermark_column}]), 121) AS new_watermark FROM [@{item().source_schema}].[@{item().source_table}]",
+                    "type": "Expression"
+                  },
+                  "queryTimeout": "00:10:00"
+                },
+                "dataset": {
+                  "referenceName": "ds_mes_sqlserver",
+                  "type": "DatasetReference",
+                  "parameters": { "schemaName": "@item().source_schema", "tableName": "@item().source_table" }
+                },
+                "firstRowOnly": true
+              }
+            },
+            {
+              "name": "Copy delta rows",
+              "type": "Copy",
+              "dependsOn": [ { "activity": "Get new watermark", "dependencyConditions": [ "Succeeded" ] } ],
+              "policy": { "timeout": "0.02:00:00", "retry": 2, "retryIntervalInSeconds": 120 },
+              "typeProperties": {
+                "source": {
+                  "type": "SqlServerSource",
+                  "sqlReaderQuery": {
+                    "value": "SELECT * FROM [@{item().source_schema}].[@{item().source_table}] WHERE [@{item().watermark_column}] > CONVERT(datetime2, '@{item().watermark_value}', 121) AND [@{item().watermark_column}] <= CONVERT(datetime2, '@{activity('Get new watermark').output.firstRow.new_watermark}', 121)",
+                    "type": "Expression"
+                  },
+                  "queryTimeout": "02:00:00",
+                  "isolationLevel": "ReadCommitted"
+                },
+                "sink": {
+                  "type": "ParquetSink",
+                  "storeSettings": { "type": "AzureBlobFSWriteSettings" },
+                  "formatSettings": { "type": "ParquetWriteSettings" }
+                },
+                "enableStaging": false,
+                "parallelCopies": 2,
+                "dataIntegrationUnits": 4,
+                "translator": { "type": "TabularTranslator", "typeConversion": true,
+                                "typeConversionSettings": { "allowDataTruncation": false, "treatBooleanAsNumber": false } }
+              },
+              "inputs": [
+                {
+                  "referenceName": "ds_mes_sqlserver",
+                  "type": "DatasetReference",
+                  "parameters": { "schemaName": "@item().source_schema", "tableName": "@item().source_table" }
+                }
+              ],
+              "outputs": [
+                {
+                  "referenceName": "ds_landing_parquet",
+                  "type": "DatasetReference",
+                  "parameters": {
+                    "folderPath": {
+                      "value": "@concat(toLower(item().source_system), '/', item().target_entity, '/load_date=', formatDateTime(utcNow(), 'yyyy-MM-dd'))",
+                      "type": "Expression"
+                    },
+                    "fileName": {
+                      "value": "@concat(pipeline().parameters.plantId, '_', pipeline().RunId, '.parquet')",
+                      "type": "Expression"
+                    }
+                  }
+                }
+              ]
+            },
+            {
+              "name": "Advance watermark",
+              "type": "SqlServerStoredProcedure",
+              "dependsOn": [ { "activity": "Copy delta rows", "dependencyConditions": [ "Succeeded" ] } ],
+              "policy": { "timeout": "0.00:05:00", "retry": 3, "retryIntervalInSeconds": 30 },
+              "linkedServiceName": { "referenceName": "ls_control_azuresql", "type": "LinkedServiceReference" },
+              "typeProperties": {
+                "storedProcedureName": "etl.usp_update_watermark",
+                "storedProcedureParameters": {
+                  "plant_id": { "value": { "value": "@pipeline().parameters.plantId", "type": "Expression" }, "type": "String" },
+                  "source_table": { "value": { "value": "@item().source_table", "type": "Expression" }, "type": "String" },
+                  "new_watermark": { "value": { "value": "@activity('Get new watermark').output.firstRow.new_watermark", "type": "Expression" }, "type": "String" },
+                  "rows_copied": { "value": { "value": "@activity('Copy delta rows').output.rowsCopied", "type": "Expression" }, "type": "Int64" },
+                  "run_id": { "value": { "value": "@pipeline().RunId", "type": "Expression" }, "type": "String" }
+                }
+              }
+            }
+          ]
+        }
+      }
+    ],
+    "parameters": {
+      "plantId": { "type": "string", "defaultValue": "P1" }
+    },
+    "concurrency": 1,
+    "annotations": [ "hybrid", "self-hosted-ir", "incremental" ],
+    "folder": { "name": "ingestion/onprem" }
+  }
+}

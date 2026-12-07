@@ -1,0 +1,21 @@
+{
+  "name": "ls_mes_sqlserver",
+  "properties": {
+    "type": "SqlServer",
+    "description": "On-prem MES / CMMS SQL Server reached through the plant self-hosted IR. Read-only login; password resolved from Key Vault at runtime.",
+    "connectVia": { "referenceName": "shir-plant-p1", "type": "IntegrationRuntimeReference" },
+    "typeProperties": {
+      "server": "mes-sql01.plant1.corp.local",
+      "database": "MES",
+      "encrypt": "mandatory",
+      "trustServerCertificate": false,
+      "authenticationType": "SQL",
+      "userName": "svc_adf_mes_reader",
+      "password": {
+        "type": "AzureKeyVaultSecret",
+        "store": { "referenceName": "ls_keyvault", "type": "LinkedServiceReference" },
+        "secretName": "mes-sql-reader-password"
+      }
+    }
+  }
+}

@@ -1,0 +1,9 @@
+{
+  "name": "ds_control_watermark",
+  "properties": {
+    "type": "AzureSqlTable",
+    "linkedServiceName": { "referenceName": "ls_control_azuresql", "type": "LinkedServiceReference" },
+    "typeProperties": { "schema": "etl", "table": "watermark" },
+    "schema": []
+  }
+}

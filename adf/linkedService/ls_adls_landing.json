@@ -1,0 +1,8 @@
+{
+  "name": "ls_adls_landing",
+  "properties": {
+    "type": "AzureBlobFS",
+    "description": "ADLS Gen2 landing zone (Bronze source for Databricks Auto Loader). Authenticated with the factory's system-assigned managed identity (Storage Blob Data Contributor on the landing container only).",
+    "typeProperties": { "url": "https://stmfglanding.dfs.core.windows.net/" }
+  }
+}

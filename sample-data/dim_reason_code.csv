@@ -1,0 +1,14 @@
+reason_code,level1_planned_unplanned,level2_category,level3_reason,oee_treatment,six_big_loss,traditional_loss,is_equipment_failure
+PL-BRK,Planned,Scheduled Break,Shift break / meal,EXCLUDED,Schedule Loss,Not an OEE loss,0
+PL-PM,Planned,Planned Maintenance,Preventive maintenance (in production plan),EXCLUDED,Schedule Loss,Not an OEE loss,0
+PL-SHD,Planned,Plant Shutdown,Holiday / planned shutdown,EXCLUDED,Schedule Loss,Not an OEE loss,0
+UP-EQ-BRG,Unplanned,Equipment Failure,Bearing / spindle failure,AVAILABILITY,Unplanned Stops,Breakdowns,1
+UP-EQ-FLD,Unplanned,Equipment Failure,Hydraulic / pneumatic pressure loss,AVAILABILITY,Unplanned Stops,Breakdowns,1
+UP-EQ-ELE,Unplanned,Equipment Failure,Motor / drive electrical fault,AVAILABILITY,Unplanned Stops,Breakdowns,1
+UP-EQ-TRP,Unplanned,Equipment Failure,Control trip / sudden stop,AVAILABILITY,Unplanned Stops,Breakdowns,1
+UP-SU-CHG,Unplanned,Setup & Adjustment,Product changeover,AVAILABILITY,Planned Stops,Setup & Adjustments,0
+UP-SU-ADJ,Unplanned,Setup & Adjustment,Tooling adjustment / first-off approval,AVAILABILITY,Planned Stops,Setup & Adjustments,0
+UP-MS-JAM,Unplanned,Minor Stoppage,Jam / misfeed cleared (>= 5 min),AVAILABILITY,Unplanned Stops,Idling & Minor Stops,0
+UP-MT-SHT,Unplanned,Material,Material shortage (starved),AVAILABILITY,Unplanned Stops,Breakdowns,0
+UP-OP-ABS,Unplanned,Operator,Operator unavailable,AVAILABILITY,Unplanned Stops,Breakdowns,0
+UP-QA-HLD,Unplanned,Quality,Quality hold / inspection,AVAILABILITY,Unplanned Stops,Breakdowns,0

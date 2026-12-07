@@ -1,0 +1,82 @@
+// =====================================================================================
+// Fabric Real-Time Intelligence - Eventhouse / KQL database "kqldb_plant_telemetry"
+// Ingestion: OPC UA -> IoT Edge gateway (Purdue L3.5 DMZ) -> Azure Event Hubs -> Eventstream -> SensorRaw
+// Run each command block separately in a KQL queryset (management commands start with '.').
+// =====================================================================================
+
+// ---------- 1. Raw landing table (narrow / tag-value, exactly as the gateway emits it)
+.create-merge table SensorRaw (
+    plant_id: string, machine_id: string, tag: string, ts: datetime, value: real,
+    opc_quality: int, gateway_id: string, ingest_ts: datetime)
+
+.create-or-alter table SensorRaw ingestion json mapping "SensorRaw_json"
+'[{"column":"plant_id","path":"$.plant"},{"column":"machine_id","path":"$.asset"},{"column":"tag","path":"$.tag"},{"column":"ts","path":"$.sourceTimestamp"},{"column":"value","path":"$.value"},{"column":"opc_quality","path":"$.statusCode"},{"column":"gateway_id","path":"$.gateway"},{"column":"ingest_ts","path":"$.enqueuedTime"}]'
+
+// Raw is short-lived: 30 days, not recoverable (the cleaned table is the system of record)
+.alter-merge table SensorRaw policy retention softdelete = 30d recoverability = disabled
+
+// ---------- 2. Cleaned, typed table populated by an update policy
+.create-merge table SensorClean (
+    plant_id: string, machine_id: string, ts: datetime,
+    vibration_mm_s: real, temperature_c: real, pressure_bar: real, motor_current_a: real)
+
+.create-or-alter function with (folder = "update_policies", docstring = "Raw tag/value -> wide, good-quality readings")
+fn_SensorRaw_to_Clean() {
+    SensorRaw
+    | where opc_quality == 0                          // OPC UA StatusCode Good
+    | where isnotempty(machine_id) and isnotnull(value)
+    | where ts between (ago(7d) .. now(5m))           // reject clock-skewed gateways
+    | summarize vibration_mm_s  = take_anyif(value, tag == "vibration_rms"),
+                temperature_c   = take_anyif(value, tag == "bearing_temp"),
+                pressure_bar    = take_anyif(value, tag == "hydraulic_pressure"),
+                motor_current_a = take_anyif(value, tag == "motor_current")
+        by plant_id, machine_id, ts
+}
+
+.alter table SensorClean policy update
+@'[{"IsEnabled": true, "Source": "SensorRaw", "Query": "fn_SensorRaw_to_Clean()", "IsTransactional": true, "PropagateIngestionProperties": false}]'
+
+.alter table SensorClean policy caching hot = 31d
+.alter-merge table SensorClean policy retention softdelete = 400d
+
+// ---------- 3. Hourly aggregate (same grain as gold.FactSensorHourly) as a materialized view
+.create async ifnotexists materialized-view with (backfill = true) SensorHourly on table SensorClean
+{
+    SensorClean
+    | summarize vibration_mm_s = avg(vibration_mm_s), vibration_max = max(vibration_mm_s),
+                temperature_c = avg(temperature_c), pressure_bar = avg(pressure_bar),
+                motor_current_a = avg(motor_current_a), readings = count()
+        by plant_id, machine_id, ts_hour = bin(ts, 1h)
+}
+
+// ---------- 4. Anomaly detection: seasonal decomposition per machine (last 14 days, hourly)
+SensorHourly
+| where ts_hour > ago(14d)
+| make-series vib = avg(vibration_mm_s) default = real(null) on ts_hour from bin(ago(14d), 1h) to bin(now(), 1h) step 1h
+    by plant_id, machine_id
+| extend vib = series_fill_linear(vib)
+| extend (anomaly_flag, anomaly_score, baseline) = series_decompose_anomalies(vib, 2.5, -1, 'linefit')
+| mv-expand ts_hour to typeof(datetime), vib to typeof(real), anomaly_flag to typeof(int),
+            anomaly_score to typeof(real), baseline to typeof(real)
+| where anomaly_flag == 1 and ts_hour > ago(24h)     // positive (upward) anomalies in the last day
+| project ts_hour, plant_id, machine_id, vib, baseline, anomaly_score
+| order by anomaly_score desc
+
+// ---------- 5. Stored function used by the Real-Time Dashboard tile and the Activator rule
+.create-or-alter function with (folder = "serving", docstring = "Upward vibration anomalies, last N hours")
+fn_VibrationAnomalies(lookback: timespan = 24h, threshold: real = 2.5) {
+    SensorHourly
+    | where ts_hour > ago(14d)
+    | make-series vib = avg(vibration_mm_s) default = real(null) on ts_hour from bin(ago(14d), 1h) to bin(now(), 1h) step 1h
+        by plant_id, machine_id
+    | extend vib = series_fill_linear(vib)
+    | extend (flag, score, baseline) = series_decompose_anomalies(vib, threshold, -1, 'linefit')
+    | mv-expand ts_hour to typeof(datetime), vib to typeof(real), flag to typeof(int), score to typeof(real), baseline to typeof(real)
+    | where flag == 1 and ts_hour > ago(lookback)
+}
+
+// ---------- 6. Data-freshness check (feeds docs/monitoring.md "telemetry silence" alert)
+SensorClean
+| summarize last_seen = max(ts) by plant_id, machine_id
+| extend minutes_silent = datetime_diff('minute', now(), last_seen)
+| where minutes_silent > 15

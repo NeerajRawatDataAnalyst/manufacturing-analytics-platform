@@ -1,0 +1,7 @@
+{
+  "name": "ls_keyvault",
+  "properties": {
+    "type": "AzureKeyVault",
+    "typeProperties": { "baseUrl": "https://kv-mfg-data-prod.vault.azure.net/" }
+  }
+}

@@ -1,0 +1,13 @@
+line_id,plant_id,line_name,downtime_cost_per_hour
+L01,P1,Machining Cell 1,3350.0
+L02,P1,Machining Cell 2,2700.0
+L03,P1,Turning Cell,2790.0
+L04,P1,Press & Finish Cell,2690.0
+L05,P2,Stamping Line 1,4010.0
+L06,P2,Stamping Line 2,3110.0
+L07,P2,Weld Cell,3590.0
+L08,P2,Final Assembly,4380.0
+L09,P3,Pack Line 1,2290.0
+L10,P3,Pack Line 2,2300.0
+L11,P3,Pack Line 3,1890.0
+L12,P3,Pack Line 4,1620.0

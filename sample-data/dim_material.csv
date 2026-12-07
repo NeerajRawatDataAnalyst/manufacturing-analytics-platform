@@ -1,0 +1,13 @@
+material_id,plant_id,material_desc,uom,supplier_id,qty_per_unit,unit_cost,safety_days
+MAT-1001,P1,Aluminium casting blank,EA,SUP-01,0.6,14.0,4
+MAT-1002,P1,Steel bar stock,KG,SUP-02,0.9,2.1,3
+MAT-1003,P1,O-ring kit,EA,SUP-07,0.5,0.8,4
+MAT-1004,P1,Cutting inserts,EA,SUP-04,0.02,9.5,5
+MAT-2001,P2,Coil steel 1.5mm,KG,SUP-03,2.4,1.1,4
+MAT-2002,P2,Weld wire,KG,SUP-04,0.05,4.2,5
+MAT-2003,P2,Gasket set,EA,SUP-07,0.3,1.6,3
+MAT-2004,P2,Fastener kit,EA,SUP-04,1.0,0.35,4
+MAT-3001,P3,Laminate film,M2,SUP-05,0.035,0.9,4
+MAT-3002,P3,Folding carton,EA,SUP-06,0.083,0.22,3
+MAT-3003,P3,Shipper case,EA,SUP-06,0.007,0.65,3
+MAT-3004,P3,Dry blend ingredient,KG,SUP-08,0.3,1.4,4

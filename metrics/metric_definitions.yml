@@ -1,0 +1,72 @@
+# Shared metric definitions - the single contract that Power BI (DAX), Tableau (gold views) and
+# Python/SQL must all implement identically. CI (python/tests/test_metric_definitions.py) fails if a
+# metric listed here has no implementation in powerbi/measures.dax or the referenced gold view.
+version: 1.0.0
+owner: Manufacturing Excellence (CI) office
+steward: Plant data steward per site
+metrics:
+  - id: oee
+    name: OEE
+    definition: Fully productive time / planned production time (= Availability x Performance x Quality)
+    formula: SUM(good_count * ideal_cycle_time) / SUM(planned_production_time)
+    dax_measure: "OEE %"
+    gold_view: vw_oee_machine_shift
+    aggregation_rule: ratio of sums - never average percentages
+  - id: availability
+    name: Availability
+    definition: Run time / planned production time; planned stops per DimReasonCode.oee_treatment = EXCLUDED
+    formula: SUM(run_minutes) / SUM(planned_production_minutes)
+    dax_measure: "Availability %"
+    gold_view: vw_oee_machine_shift
+  - id: performance
+    name: Performance
+    definition: Ideal run time / run time (captures small stops < 5 min and slow cycles)
+    formula: SUM(total_count * ideal_cycle_time) / SUM(run_minutes)
+    dax_measure: "Performance %"
+    gold_view: vw_oee_machine_shift
+  - id: quality
+    name: Quality (time-weighted)
+    definition: Fully productive time / ideal run time
+    formula: SUM(good_count * ideal_cycle_time) / SUM(total_count * ideal_cycle_time)
+    dax_measure: "Quality %"
+    gold_view: vw_oee_machine_shift
+  - id: scrap_rate
+    name: Scrap rate (count-based)
+    formula: SUM(scrap_count) / SUM(total_count)
+    dax_measure: "Scrap Rate %"
+    gold_view: vw_oee_machine_shift
+  - id: mtbf
+    name: Mean time between failures (hours)
+    formula: SUM(run_minutes) / 60 / COUNT(corrective work orders)
+    dax_measure: "MTBF (h)"
+    gold_view: vw_reliability_machine
+  - id: mttr
+    name: Mean time to repair (hours)
+    formula: SUM(corrective downtime minutes) / 60 / COUNT(corrective work orders)
+    dax_measure: "MTTR (h)"
+    gold_view: vw_reliability_machine
+  - id: downtime_pareto
+    name: Downtime Pareto cumulative share
+    formula: running SUM(unplanned downtime minutes) by reason, descending / total
+    dax_measure: "Downtime Pareto Cumulative %"
+    gold_view: vw_downtime_pareto
+  - id: cost_of_poor_performance
+    name: Cost of downtime + scrap
+    formula: SUM(downtime_hours * line downtime_cost_per_hour) + SUM(scrap_count * standard_cost)
+    dax_measure: "Cost of Poor Performance"
+    gold_view: vw_cost_of_losses_monthly
+  - id: inventory_days_of_supply
+    name: Inventory days of supply (value-based)
+    formula: on-hand value at last snapshot / average daily consumption value over trailing 28 days
+    dax_measure: "Inventory Days of Supply"
+    gold_view: vw_inventory_days_of_supply
+  - id: schedule_adherence
+    name: Schedule adherence (volume)
+    formula: SUM(MIN(good_count, planned_qty)) / SUM(planned_qty)
+    dax_measure: "Schedule Adherence %"
+    gold_view: vw_oee_machine_shift
+  - id: supplier_otif
+    name: Supplier on-time in-full
+    formula: AVG(on_time_flag * in_full_flag) over received POs
+    dax_measure: "Supplier OTIF %"
+    gold_view: vw_supplier_otif

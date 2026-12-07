@@ -1,0 +1,13 @@
+{
+  "name": "ls_control_azuresql",
+  "properties": {
+    "type": "AzureSqlDatabase",
+    "description": "Metadata/control database holding etl.watermark. Managed identity authentication (no secret).",
+    "typeProperties": {
+      "server": "sql-mfg-control-prod.database.windows.net",
+      "database": "etlcontrol",
+      "encrypt": "mandatory",
+      "authenticationType": "SystemAssignedManagedIdentity"
+    }
+  }
+}

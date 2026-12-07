@@ -1,0 +1,7 @@
+{
+  "name": "shir-plant-p1",
+  "properties": {
+    "type": "SelfHosted",
+    "description": "Self-hosted IR on two Windows VMs in the Plant 1 IT/OT DMZ (Purdue level 3.5). Outbound 443 only to Azure; no inbound ports. One IR per plant keeps blast radius and bandwidth per site."
+  }
+}

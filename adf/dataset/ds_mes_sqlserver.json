@@ -1,0 +1,13 @@
+{
+  "name": "ds_mes_sqlserver",
+  "properties": {
+    "type": "SqlServerTable",
+    "linkedServiceName": { "referenceName": "ls_mes_sqlserver", "type": "LinkedServiceReference" },
+    "parameters": { "schemaName": { "type": "string" }, "tableName": { "type": "string" } },
+    "typeProperties": {
+      "schema": { "value": "@dataset().schemaName", "type": "Expression" },
+      "table": { "value": "@dataset().tableName", "type": "Expression" }
+    },
+    "schema": []
+  }
+}

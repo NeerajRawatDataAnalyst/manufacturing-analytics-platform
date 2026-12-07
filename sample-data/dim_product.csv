@@ -1,0 +1,13 @@
+product_code,plant_id,product_name,ct_multiplier,standard_cost
+PRD-101,P1,Pump housing,1.0,38.0
+PRD-102,P1,Drive shaft,0.85,22.0
+PRD-103,P1,Valve body,1.15,45.0
+PRD-104,P1,Mounting flange,0.75,12.5
+PRD-201,P2,Bracket assembly,1.0,9.5
+PRD-202,P2,Cross member,1.2,18.0
+PRD-203,P2,Seat frame,1.1,24.0
+PRD-204,P2,Heat shield,0.8,6.0
+PRD-301,P3,Pouch 250g,1.0,0.42
+PRD-302,P3,Pouch 500g,1.15,0.71
+PRD-303,P3,Carton 12-pack,1.25,0.95
+PRD-304,P3,Sachet 50g,0.8,0.18

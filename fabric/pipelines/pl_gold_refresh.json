@@ -1,0 +1,100 @@
+{
+  "name": "pl_gold_refresh",
+  "objectId": "00000000-0000-0000-0000-000000000000",
+  "properties": {
+    "description": "Fabric Data Factory pipeline: wait for Databricks gold job -> Warehouse gold views -> DQ gate -> Direct Lake semantic model refresh (framing). GUIDs are placeholders replaced per environment by the deployment pipeline.",
+    "activities": [
+      {
+        "name": "Run Databricks medallion job",
+        "type": "DatabricksJob",
+        "dependsOn": [],
+        "policy": { "timeout": "0.03:00:00", "retry": 1, "retryIntervalInSeconds": 300, "secureOutput": false, "secureInput": false },
+        "typeProperties": {
+          "jobId": "@pipeline().parameters.databricksJobId",
+          "jobParameters": { "catalog": "@pipeline().parameters.catalog", "retrain": "false" }
+        },
+        "externalReferences": { "connection": "00000000-0000-0000-0000-00000000db01" }
+      },
+      {
+        "name": "Lakehouse table maintenance",
+        "type": "TridentNotebook",
+        "dependsOn": [ { "activity": "Run Databricks medallion job", "dependencyConditions": [ "Succeeded" ] } ],
+        "policy": { "timeout": "0.01:00:00", "retry": 0 },
+        "typeProperties": {
+          "notebookId": "00000000-0000-0000-0000-0000000000n1",
+          "workspaceId": "@pipeline().DataFactory",
+          "parameters": {
+            "tables": { "value": "FactProduction,FactDowntime,FactSensorHourly,FactMachineRiskScore", "type": "string" }
+          }
+        }
+      },
+      {
+        "name": "Refresh Warehouse gold views",
+        "type": "Script",
+        "dependsOn": [ { "activity": "Lakehouse table maintenance", "dependencyConditions": [ "Succeeded" ] } ],
+        "policy": { "timeout": "0.00:30:00", "retry": 1 },
+        "linkedService": {
+          "name": "wh_gold",
+          "properties": {
+            "type": "DataWarehouse",
+            "typeProperties": {
+              "artifactId": "00000000-0000-0000-0000-0000000000w1",
+              "endpoint": "@pipeline().parameters.warehouseEndpoint",
+              "workspaceId": "@pipeline().DataFactory"
+            }
+          }
+        },
+        "typeProperties": {
+          "scripts": [
+            { "type": "Query", "text": "SELECT COUNT(*) AS failed_rows FROM gold.vw_dq_block_failures;" }
+          ]
+        }
+      },
+      {
+        "name": "DQ gate",
+        "type": "IfCondition",
+        "dependsOn": [ { "activity": "Refresh Warehouse gold views", "dependencyConditions": [ "Succeeded" ] } ],
+        "typeProperties": {
+          "expression": {
+            "value": "@equals(activity('Refresh Warehouse gold views').output.resultSets[0].rows[0].failed_rows, 0)",
+            "type": "Expression"
+          },
+          "ifTrueActivities": [
+            {
+              "name": "Refresh Direct Lake semantic model",
+              "type": "PBISemanticModelRefresh",
+              "dependsOn": [],
+              "policy": { "timeout": "0.01:00:00", "retry": 2, "retryIntervalInSeconds": 120 },
+              "typeProperties": {
+                "method": "post",
+                "groupId": "@pipeline().DataFactory",
+                "datasetId": "@pipeline().parameters.semanticModelId",
+                "commitMode": "Transactional",
+                "waitOnCompletion": true,
+                "operationType": "SemanticModelRefresh"
+              },
+              "externalReferences": { "connection": "00000000-0000-0000-0000-0000000000p1" }
+            }
+          ],
+          "ifFalseActivities": [
+            {
+              "name": "Fail - DQ BLOCK rules violated",
+              "type": "Fail",
+              "typeProperties": {
+                "message": "Gold DQ BLOCK checks failed; semantic model NOT reframed (reports keep showing the last good load).",
+                "errorCode": "DQ_BLOCK"
+              }
+            }
+          ]
+        }
+      }
+    ],
+    "parameters": {
+      "catalog": { "type": "string", "defaultValue": "mfg" },
+      "databricksJobId": { "type": "string", "defaultValue": "000000000000000" },
+      "semanticModelId": { "type": "string", "defaultValue": "00000000-0000-0000-0000-0000000000s1" },
+      "warehouseEndpoint": { "type": "string", "defaultValue": "<warehouse-sql-endpoint>.datawarehouse.fabric.microsoft.com" }
+    },
+    "annotations": [ "manufacturing", "gold", "direct-lake" ]
+  }
+}

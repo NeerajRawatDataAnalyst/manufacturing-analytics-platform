@@ -1,0 +1,24 @@
+{
+  "seed": 42,
+  "days": 365,
+  "start_date": "2025-01-01",
+  "row_counts": {
+    "dim_plant.csv": 3,
+    "dim_line.csv": 12,
+    "dim_machine.csv": 40,
+    "dim_product.csv": 12,
+    "dim_shift.csv": 3,
+    "dim_reason_code.csv": 13,
+    "dim_material.csv": 12,
+    "dim_supplier.csv": 8,
+    "fact_production_shift.csv": 29397,
+    "fact_downtime_event.csv": 24697,
+    "fact_maintenance_work_order.csv": 781,
+    "fact_inventory_snapshot.csv": 4380,
+    "fact_supplier_delivery.csv": 307,
+    "sensor_hourly (parquet, all plants)": 350400,
+    "sensor_hourly_sample_week.csv": 6720
+  },
+  "failures_simulated": 271,
+  "failures_averted_by_pm": 16
+}

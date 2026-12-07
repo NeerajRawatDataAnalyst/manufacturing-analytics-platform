@@ -1,0 +1,798 @@
+{
+  "load_seconds": 1.38,
+  "row_counts": {
+    "FactProduction": 29397,
+    "FactDowntime": 24697,
+    "FactSensorHourly": 350400,
+    "FactInventorySnapshot": 4380,
+    "FactSupplierDelivery": 307,
+    "FactMaintenanceWorkOrder": 781,
+    "DimDate": 365,
+    "DimMachine": 40
+  },
+  "kpis": {
+    "oee_by_plant": {
+      "ms": 680.0,
+      "rows": [
+        {
+          "plant_id": "P1",
+          "availability": 0.9458,
+          "performance": 0.8603,
+          "quality": 0.98,
+          "oee": 0.7974
+        },
+        {
+          "plant_id": "P2",
+          "availability": 0.9458,
+          "performance": 0.8565,
+          "quality": 0.9791,
+          "oee": 0.7931
+        },
+        {
+          "plant_id": "P3",
+          "availability": 0.9316,
+          "performance": 0.8283,
+          "quality": 0.9762,
+          "oee": 0.7532
+        }
+      ]
+    },
+    "oee_by_line_shift": {
+      "ms": 4.6,
+      "rows": [
+        {
+          "line_id": "L01",
+          "shift_code": "A",
+          "oee": 0.8094
+        },
+        {
+          "line_id": "L01",
+          "shift_code": "B",
+          "oee": 0.8023
+        },
+        {
+          "line_id": "L01",
+          "shift_code": "C",
+          "oee": 0.811
+        },
+        {
+          "line_id": "L02",
+          "shift_code": "A",
+          "oee": 0.7687
+        },
+        {
+          "line_id": "L02",
+          "shift_code": "B",
+          "oee": 0.7701
+        },
+        {
+          "line_id": "L02",
+          "shift_code": "C",
+          "oee": 0.7717
+        },
+        {
+          "line_id": "L03",
+          "shift_code": "A",
+          "oee": 0.7863
+        },
+        {
+          "line_id": "L03",
+          "shift_code": "B",
+          "oee": 0.785
+        },
+        {
+          "line_id": "L03",
+          "shift_code": "C",
+          "oee": 0.7886
+        },
+        {
+          "line_id": "L04",
+          "shift_code": "A",
+          "oee": 0.8263
+        },
+        {
+          "line_id": "L04",
+          "shift_code": "B",
+          "oee": 0.8328
+        },
+        {
+          "line_id": "L04",
+          "shift_code": "C",
+          "oee": 0.835
+        },
+        {
+          "line_id": "L05",
+          "shift_code": "A",
+          "oee": 0.8207
+        },
+        {
+          "line_id": "L05",
+          "shift_code": "B",
+          "oee": 0.8238
+        },
+        {
+          "line_id": "L05",
+          "shift_code": "C",
+          "oee": 0.8212
+        },
+        {
+          "line_id": "L06",
+          "shift_code": "A",
+          "oee": 0.7844
+        },
+        {
+          "line_id": "L06",
+          "shift_code": "B",
+          "oee": 0.7807
+        },
+        {
+          "line_id": "L06",
+          "shift_code": "C",
+          "oee": 0.7779
+        },
+        {
+          "line_id": "L07",
+          "shift_code": "A",
+          "oee": 0.7611
+        },
+        {
+          "line_id": "L07",
+          "shift_code": "B",
+          "oee": 0.7624
+        },
+        {
+          "line_id": "L07",
+          "shift_code": "C",
+          "oee": 0.7553
+        },
+        {
+          "line_id": "L08",
+          "shift_code": "A",
+          "oee": 0.7922
+        },
+        {
+          "line_id": "L08",
+          "shift_code": "B",
+          "oee": 0.8077
+        },
+        {
+          "line_id": "L08",
+          "shift_code": "C",
+          "oee": 0.7991
+        },
+        {
+          "line_id": "L09",
+          "shift_code": "A",
+          "oee": 0.7574
+        },
+        {
+          "line_id": "L09",
+          "shift_code": "B",
+          "oee": 0.7589
+        },
+        {
+          "line_id": "L10",
+          "shift_code": "A",
+          "oee": 0.7557
+        },
+        {
+          "line_id": "L10",
+          "shift_code": "B",
+          "oee": 0.7552
+        },
+        {
+          "line_id": "L11",
+          "shift_code": "A",
+          "oee": 0.7552
+        },
+        {
+          "line_id": "L11",
+          "shift_code": "B",
+          "oee": 0.75
+        },
+        {
+          "line_id": "L12",
+          "shift_code": "A",
+          "oee": 0.7398
+        },
+        {
+          "line_id": "L12",
+          "shift_code": "B",
+          "oee": 0.7499
+        }
+      ]
+    },
+    "oee_anti_pattern_comparison": {
+      "ms": 14.1,
+      "rows": [
+        {
+          "plant_id": "P1",
+          "avg_of_machine_oee_WRONG": 0.7972,
+          "oee_ratio_of_sums": 0.7974
+        },
+        {
+          "plant_id": "P2",
+          "avg_of_machine_oee_WRONG": 0.793,
+          "oee_ratio_of_sums": 0.7931
+        },
+        {
+          "plant_id": "P3",
+          "avg_of_machine_oee_WRONG": 0.7527,
+          "oee_ratio_of_sums": 0.7532
+        }
+      ]
+    },
+    "six_big_losses_minutes": {
+      "ms": 7.1,
+      "rows": [
+        {
+          "loss": "Performance: Small Stops + Slow Cycles",
+          "minutes": 1834149.0
+        },
+        {
+          "loss": "Availability: Planned Stops",
+          "minutes": 424775.0
+        },
+        {
+          "loss": "Availability: Unplanned Stops",
+          "minutes": 328540.0
+        },
+        {
+          "loss": "Quality: Production + Startup Rejects",
+          "minutes": 223395.0
+        }
+      ]
+    },
+    "downtime_pareto": {
+      "ms": 25.1,
+      "rows": [
+        {
+          "reason_code": "UP-SU-CHG",
+          "level3_reason": "Product changeover",
+          "minutes": 365924.0,
+          "events": 8066,
+          "share": 0.4858,
+          "cumulative_share": 0.4858
+        },
+        {
+          "reason_code": "UP-MS-JAM",
+          "level3_reason": "Jam / misfeed cleared (>= 5 min)",
+          "minutes": 109248.0,
+          "events": 10929,
+          "share": 0.145,
+          "cumulative_share": 0.6308
+        },
+        {
+          "reason_code": "UP-MT-SHT",
+          "level3_reason": "Material shortage (starved)",
+          "minutes": 80382.0,
+          "events": 812,
+          "share": 0.1067,
+          "cumulative_share": 0.7375
+        },
+        {
+          "reason_code": "UP-SU-ADJ",
+          "level3_reason": "Tooling adjustment / first-off approval",
+          "minutes": 58851.0,
+          "events": 2935,
+          "share": 0.0781,
+          "cumulative_share": 0.8156
+        },
+        {
+          "reason_code": "UP-OP-ABS",
+          "level3_reason": "Operator unavailable",
+          "minutes": 46151.0,
+          "events": 607,
+          "share": 0.0613,
+          "cumulative_share": 0.8769
+        },
+        {
+          "reason_code": "UP-EQ-BRG",
+          "level3_reason": "Bearing / spindle failure",
+          "minutes": 30241.0,
+          "events": 75,
+          "share": 0.0401,
+          "cumulative_share": 0.917
+        },
+        {
+          "reason_code": "UP-QA-HLD",
+          "level3_reason": "Quality hold / inspection",
+          "minutes": 26397.0,
+          "events": 450,
+          "share": 0.035,
+          "cumulative_share": 0.9521
+        },
+        {
+          "reason_code": "UP-EQ-FLD",
+          "level3_reason": "Hydraulic / pneumatic pressure loss",
+          "minutes": 18247.0,
+          "events": 68,
+          "share": 0.0242,
+          "cumulative_share": 0.9763
+        },
+        {
+          "reason_code": "UP-EQ-ELE",
+          "level3_reason": "Motor / drive electrical fault",
+          "minutes": 13952.0,
+          "events": 74,
+          "share": 0.0185,
+          "cumulative_share": 0.9948
+        },
+        {
+          "reason_code": "UP-EQ-TRP",
+          "level3_reason": "Control trip / sudden stop",
+          "minutes": 3922.0,
+          "events": 54,
+          "share": 0.0052,
+          "cumulative_share": 1.0
+        }
+      ]
+    },
+    "mtbf_mttr_by_plant": {
+      "ms": 6.5,
+      "rows": [
+        {
+          "plant_id": "P1",
+          "failures": 95.0,
+          "mtbf_hours": 882.2,
+          "mttr_hours": 4.51
+        },
+        {
+          "plant_id": "P2",
+          "failures": 114.0,
+          "mtbf_hours": 682.7,
+          "mttr_hours": 4.34
+        },
+        {
+          "plant_id": "P3",
+          "failures": 62.0,
+          "mtbf_hours": 722.2,
+          "mttr_hours": 4.11
+        }
+      ]
+    },
+    "worst_5_machines_mtbf": {
+      "ms": 6.0,
+      "rows": [
+        {
+          "machine_id": "M29",
+          "machine_type": "FORM_FILL_SEAL",
+          "failures": 10,
+          "mtbf_hours": 342.5,
+          "mttr_hours": 3.49
+        },
+        {
+          "machine_id": "M30",
+          "machine_type": "FORM_FILL_SEAL",
+          "failures": 7,
+          "mtbf_hours": 492.6,
+          "mttr_hours": 3.44
+        },
+        {
+          "machine_id": "M15",
+          "machine_type": "HYD_PRESS",
+          "failures": 12,
+          "mtbf_hours": 497.2,
+          "mttr_hours": 4.98
+        },
+        {
+          "machine_id": "M24",
+          "machine_type": "WELD_ROBOT",
+          "failures": 12,
+          "mtbf_hours": 498.2,
+          "mttr_hours": 3.18
+        },
+        {
+          "machine_id": "M08",
+          "machine_type": "CNC_MILL",
+          "failures": 11,
+          "mtbf_hours": 542.6,
+          "mttr_hours": 5.27
+        }
+      ]
+    },
+    "schedule_adherence_by_plant": {
+      "ms": 3.8,
+      "rows": [
+        {
+          "plant_id": "P1",
+          "schedule_adherence": 0.9589
+        },
+        {
+          "plant_id": "P2",
+          "schedule_adherence": 0.9526
+        },
+        {
+          "plant_id": "P3",
+          "schedule_adherence": 0.9317
+        }
+      ]
+    },
+    "scrap_rate_by_product": {
+      "ms": 6.6,
+      "rows": [
+        {
+          "product_code": "PRD-203",
+          "product_name": "Seat frame",
+          "scrap_rate": 0.0206,
+          "scrap_cost": 1641144.0
+        },
+        {
+          "product_code": "PRD-101",
+          "product_name": "Pump housing",
+          "scrap_rate": 0.0169,
+          "scrap_cost": 1337600.0
+        },
+        {
+          "product_code": "PRD-103",
+          "product_name": "Valve body",
+          "scrap_rate": 0.0168,
+          "scrap_cost": 1219860.0
+        },
+        {
+          "product_code": "PRD-202",
+          "product_name": "Cross member",
+          "scrap_rate": 0.0209,
+          "scrap_cost": 1071918.0
+        },
+        {
+          "product_code": "PRD-102",
+          "product_name": "Drive shaft",
+          "scrap_rate": 0.0166,
+          "scrap_cost": 797764.0
+        },
+        {
+          "product_code": "PRD-201",
+          "product_name": "Bracket assembly",
+          "scrap_rate": 0.0205,
+          "scrap_cost": 790267.0
+        },
+        {
+          "product_code": "PRD-204",
+          "product_name": "Heat shield",
+          "scrap_rate": 0.0205,
+          "scrap_cost": 613734.0
+        },
+        {
+          "product_code": "PRD-104",
+          "product_name": "Mounting flange",
+          "scrap_rate": 0.0176,
+          "scrap_cost": 507975.0
+        },
+        {
+          "product_code": "PRD-303",
+          "product_name": "Carton 12-pack",
+          "scrap_rate": 0.0248,
+          "scrap_cost": 241857.0
+        },
+        {
+          "product_code": "PRD-302",
+          "product_name": "Pouch 500g",
+          "scrap_rate": 0.0241,
+          "scrap_cost": 200135.0
+        },
+        {
+          "product_code": "PRD-301",
+          "product_name": "Pouch 250g",
+          "scrap_rate": 0.0247,
+          "scrap_cost": 147859.0
+        },
+        {
+          "product_code": "PRD-304",
+          "product_name": "Sachet 50g",
+          "scrap_rate": 0.0252,
+          "scrap_cost": 78268.0
+        }
+      ]
+    },
+    "cost_of_losses_total": {
+      "ms": 13.5,
+      "rows": [
+        {
+          "plant_id": "P1",
+          "downtime_cost": 13958713.0,
+          "scrap_cost": 3863199.0
+        },
+        {
+          "plant_id": "P2",
+          "downtime_cost": 16914014.0,
+          "scrap_cost": 4117063.0
+        },
+        {
+          "plant_id": "P3",
+          "downtime_cost": 6730658.0,
+          "scrap_cost": 668118.0
+        }
+      ]
+    },
+    "inventory_days_of_supply_by_plant": {
+      "ms": 8.1,
+      "rows": [
+        {
+          "plant_id": "P1",
+          "on_hand_value": 3621179.0,
+          "days_of_supply_value_based": 19.7
+        },
+        {
+          "plant_id": "P2",
+          "on_hand_value": 3841797.0,
+          "days_of_supply_value_based": 34.5
+        },
+        {
+          "plant_id": "P3",
+          "on_hand_value": 1680418.0,
+          "days_of_supply_value_based": 32.8
+        }
+      ]
+    },
+    "supplier_otif": {
+      "ms": 4.5,
+      "rows": [
+        {
+          "supplier_id": "SUP-07",
+          "received_pos": 49,
+          "on_time": 0.673,
+          "in_full": 0.918,
+          "otif": 0.633
+        },
+        {
+          "supplier_id": "SUP-08",
+          "received_pos": 24,
+          "on_time": 0.917,
+          "in_full": 0.917,
+          "otif": 0.833
+        },
+        {
+          "supplier_id": "SUP-03",
+          "received_pos": 26,
+          "on_time": 0.962,
+          "in_full": 0.923,
+          "otif": 0.885
+        },
+        {
+          "supplier_id": "SUP-01",
+          "received_pos": 27,
+          "on_time": 0.926,
+          "in_full": 1.0,
+          "otif": 0.926
+        },
+        {
+          "supplier_id": "SUP-02",
+          "received_pos": 28,
+          "on_time": 0.964,
+          "in_full": 0.964,
+          "otif": 0.929
+        },
+        {
+          "supplier_id": "SUP-04",
+          "received_pos": 79,
+          "on_time": 0.962,
+          "in_full": 0.987,
+          "otif": 0.949
+        },
+        {
+          "supplier_id": "SUP-05",
+          "received_pos": 24,
+          "on_time": 1.0,
+          "in_full": 0.958,
+          "otif": 0.958
+        },
+        {
+          "supplier_id": "SUP-06",
+          "received_pos": 46,
+          "on_time": 0.978,
+          "in_full": 1.0,
+          "otif": 0.978
+        }
+      ]
+    },
+    "monthly_production_trend": {
+      "ms": 4.2,
+      "rows": [
+        {
+          "year": 2025,
+          "month": 1,
+          "good_units": 6656875.0,
+          "oee": 0.789
+        },
+        {
+          "year": 2025,
+          "month": 2,
+          "good_units": 5968163.0,
+          "oee": 0.7835
+        },
+        {
+          "year": 2025,
+          "month": 3,
+          "good_units": 6374594.0,
+          "oee": 0.7923
+        },
+        {
+          "year": 2025,
+          "month": 4,
+          "good_units": 6488135.0,
+          "oee": 0.7902
+        },
+        {
+          "year": 2025,
+          "month": 5,
+          "good_units": 6693117.0,
+          "oee": 0.7842
+        },
+        {
+          "year": 2025,
+          "month": 6,
+          "good_units": 6400922.0,
+          "oee": 0.7804
+        },
+        {
+          "year": 2025,
+          "month": 7,
+          "good_units": 5751210.0,
+          "oee": 0.7744
+        },
+        {
+          "year": 2025,
+          "month": 8,
+          "good_units": 6008528.0,
+          "oee": 0.7911
+        },
+        {
+          "year": 2025,
+          "month": 9,
+          "good_units": 6604752.0,
+          "oee": 0.7791
+        },
+        {
+          "year": 2025,
+          "month": 10,
+          "good_units": 6866547.0,
+          "oee": 0.7905
+        },
+        {
+          "year": 2025,
+          "month": 11,
+          "good_units": 6128843.0,
+          "oee": 0.7914
+        },
+        {
+          "year": 2025,
+          "month": 12,
+          "good_units": 5102633.0,
+          "oee": 0.7848
+        }
+      ]
+    },
+    "sensor_hours_by_state": {
+      "ms": 6.9,
+      "rows": [
+        {
+          "machine_state": "RUNNING",
+          "hours": 232118
+        },
+        {
+          "machine_state": "IDLE",
+          "hours": 115148
+        },
+        {
+          "machine_state": "PLANNED_MAINT",
+          "hours": 1687
+        },
+        {
+          "machine_state": "DOWN",
+          "hours": 1447
+        }
+      ]
+    }
+  },
+  "dq": [
+    {
+      "check": "production_pk_unique",
+      "severity": "BLOCK",
+      "failed_rows": 0,
+      "status": "PASS"
+    },
+    {
+      "check": "good_le_total",
+      "severity": "BLOCK",
+      "failed_rows": 0,
+      "status": "PASS"
+    },
+    {
+      "check": "scrap_plus_good_eq_total",
+      "severity": "BLOCK",
+      "failed_rows": 0,
+      "status": "PASS"
+    },
+    {
+      "check": "run_le_planned_production",
+      "severity": "BLOCK",
+      "failed_rows": 0,
+      "status": "PASS"
+    },
+    {
+      "check": "time_balance_shift",
+      "severity": "BLOCK",
+      "failed_rows": 0,
+      "status": "PASS"
+    },
+    {
+      "check": "performance_le_100pct",
+      "severity": "WARN",
+      "failed_rows": 0,
+      "status": "PASS"
+    },
+    {
+      "check": "ideal_ct_positive",
+      "severity": "BLOCK",
+      "failed_rows": 0,
+      "status": "PASS"
+    },
+    {
+      "check": "mes_unplanned_reconciles_to_events",
+      "severity": "BLOCK",
+      "failed_rows": 0,
+      "status": "PASS"
+    },
+    {
+      "check": "downtime_reason_code_known",
+      "severity": "BLOCK",
+      "failed_rows": 0,
+      "status": "PASS"
+    },
+    {
+      "check": "downtime_end_after_start",
+      "severity": "BLOCK",
+      "failed_rows": 0,
+      "status": "PASS"
+    },
+    {
+      "check": "failure_events_have_work_order",
+      "severity": "WARN",
+      "failed_rows": 0,
+      "status": "PASS"
+    },
+    {
+      "check": "sensor_null_rate_lt_1pct",
+      "severity": "WARN",
+      "failed_rows": 0,
+      "status": "PASS"
+    },
+    {
+      "check": "sensor_hour_completeness",
+      "severity": "WARN",
+      "failed_rows": 0,
+      "status": "PASS"
+    },
+    {
+      "check": "sensor_physical_range",
+      "severity": "WARN",
+      "failed_rows": 182,
+      "status": "FAIL"
+    },
+    {
+      "check": "inventory_non_negative",
+      "severity": "BLOCK",
+      "failed_rows": 0,
+      "status": "PASS"
+    },
+    {
+      "check": "inventory_snapshot_complete",
+      "severity": "WARN",
+      "failed_rows": 0,
+      "status": "PASS"
+    },
+    {
+      "check": "delivery_dates_consistent",
+      "severity": "BLOCK",
+      "failed_rows": 0,
+      "status": "PASS"
+    },
+    {
+      "check": "wo_completed_after_reported",
+      "severity": "BLOCK",
+      "failed_rows": 0,
+      "status": "PASS"
+    }
+  ]
+}

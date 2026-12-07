@@ -1,0 +1,193 @@
+// =====================================================================================
+// Manufacturing Analytics - Power BI semantic model measures (Direct Lake on Gold Lakehouse)
+// Display folders in brackets. Every ratio = DIVIDE(sum, sum) at the current filter context.
+// NEVER average OEE / availability / performance / quality percentages across rows, shifts,
+// lines or plants - the base additive minutes are in the fact table for exactly that reason.
+// =====================================================================================
+
+// ---------- [Base] additive measures ----------
+Planned Production Minutes = SUM ( FactProduction[planned_production_minutes] )
+Run Minutes = SUM ( FactProduction[run_minutes] )
+Ideal Run Minutes = SUM ( FactProduction[ideal_run_minutes] )                 // total_count x ideal CT / 60
+Fully Productive Minutes = SUM ( FactProduction[fully_productive_minutes] )   // good_count  x ideal CT / 60
+Total Count = SUM ( FactProduction[total_count] )
+Good Count = SUM ( FactProduction[good_count] )
+Scrap Count = SUM ( FactProduction[scrap_count] )
+Planned Qty = SUM ( FactProduction[planned_qty] )
+
+// ---------- [OEE] ----------
+Availability % = DIVIDE ( [Run Minutes], [Planned Production Minutes] )
+Performance % = DIVIDE ( [Ideal Run Minutes], [Run Minutes] )
+Quality % = DIVIDE ( [Fully Productive Minutes], [Ideal Run Minutes] )           // time-weighted quality
+OEE % = DIVIDE ( [Fully Productive Minutes], [Planned Production Minutes] )
+
+// Reconciliation measure: must equal [OEE %] at every grain (used in a hidden QA visual)
+OEE Check A x P x Q = [Availability %] * [Performance %] * [Quality %]
+
+// ANTI-PATTERN kept for training / QA pages only - do not use on report pages
+OEE % (WRONG - average of shifts) =
+AVERAGEX (
+    FactProduction,
+    DIVIDE ( FactProduction[fully_productive_minutes], FactProduction[planned_production_minutes] )
+)
+
+OEE Target % = 0.80
+
+OEE vs Target pts = ( [OEE %] - [OEE Target %] ) * 100
+
+TEEP % =
+VAR CalendarMinutes =
+    COUNTROWS ( DimDate ) * 24 * 60 * COUNTROWS ( DimMachine )
+RETURN
+    DIVIDE ( [Fully Productive Minutes], CalendarMinutes )
+
+// ---------- [Loss Tree] six big losses expressed in minutes ----------
+Availability Loss Minutes = [Planned Production Minutes] - [Run Minutes]
+Performance Loss Minutes = [Run Minutes] - [Ideal Run Minutes]       // small stops (< 5 min) + slow cycles
+Quality Loss Minutes = [Ideal Run Minutes] - [Fully Productive Minutes]  // production + startup rejects
+
+Scrap Rate % = DIVIDE ( [Scrap Count], [Total Count] )
+
+// ---------- [Downtime] ----------
+Downtime Minutes = SUM ( FactDowntime[duration_minutes] )
+
+Unplanned Downtime Minutes =
+CALCULATE ( [Downtime Minutes], DimReasonCode[oee_treatment] = "AVAILABILITY" )
+
+Downtime Events =
+CALCULATE ( DISTINCTCOUNT ( FactDowntime[event_id] ), DimReasonCode[oee_treatment] = "AVAILABILITY" )
+
+Downtime Rank =
+RANKX (
+    ALLSELECTED ( DimReasonCode[level3_reason] ),
+    [Unplanned Downtime Minutes],
+    ,
+    DESC,
+    DENSE
+)
+
+Downtime Pareto Cumulative % =
+VAR CurrentMinutes = [Unplanned Downtime Minutes]
+VAR Reasons =
+    ADDCOLUMNS (
+        ALLSELECTED ( DimReasonCode[level3_reason] ),
+        "@Minutes", [Unplanned Downtime Minutes]
+    )
+VAR Cumulative =
+    SUMX ( FILTER ( Reasons, [@Minutes] >= CurrentMinutes ), [@Minutes] )
+VAR Total =
+    SUMX ( Reasons, [@Minutes] )
+RETURN
+    IF ( NOT ISBLANK ( CurrentMinutes ), DIVIDE ( Cumulative, Total ) )
+
+// ---------- [Reliability] MES run time + CMMS work orders ----------
+Failures =
+CALCULATE ( COUNTROWS ( FactMaintenanceWorkOrder ), FactMaintenanceWorkOrder[wo_type] = "CORRECTIVE" )
+
+Corrective Repair Minutes =
+CALCULATE (
+    SUM ( FactMaintenanceWorkOrder[downtime_minutes] ),
+    FactMaintenanceWorkOrder[wo_type] = "CORRECTIVE"
+)
+
+MTBF (h) = DIVIDE ( [Run Minutes] / 60, [Failures] )
+MTTR (h) = DIVIDE ( [Corrective Repair Minutes] / 60, [Failures] )
+Inherent Availability % = DIVIDE ( [MTBF (h)], [MTBF (h)] + [MTTR (h)] )
+
+PM Compliance % =
+VAR Planned =
+    CALCULATE ( COUNTROWS ( FactMaintenanceWorkOrder ), FactMaintenanceWorkOrder[wo_type] = "PREVENTIVE" )
+VAR Done =
+    CALCULATE (
+        COUNTROWS ( FactMaintenanceWorkOrder ),
+        FactMaintenanceWorkOrder[wo_type] = "PREVENTIVE",
+        FactMaintenanceWorkOrder[status] = "COMPLETED"
+    )
+RETURN
+    DIVIDE ( Done, Planned )
+
+// ---------- [Financial] ----------
+Downtime Cost =
+CALCULATE (
+    SUMX ( FactDowntime, FactDowntime[duration_minutes] / 60 * RELATED ( DimLine[downtime_cost_per_hour] ) ),
+    DimReasonCode[oee_treatment] = "AVAILABILITY"
+)
+
+Scrap Cost =
+SUMX ( FactProduction, FactProduction[scrap_count] * RELATED ( DimProduct[standard_cost] ) )
+
+Cost of Poor Performance = [Downtime Cost] + [Scrap Cost]
+
+// ---------- [Planning] ----------
+// Volume adherence: over-production on one shift never offsets a miss on another
+Schedule Adherence % =
+DIVIDE (
+    SUMX ( FactProduction, MIN ( FactProduction[good_count], FactProduction[planned_qty] ) ),
+    [Planned Qty]
+)
+
+// ---------- [Inventory] semi-additive: take the last snapshot, never SUM across days ----------
+Inventory On Hand Value =
+VAR LastDate =
+    LASTNONBLANK ( DimDate[calendar_date], CALCULATE ( COUNTROWS ( FactInventorySnapshot ) ) )
+RETURN
+    CALCULATE (
+        SUMX ( FactInventorySnapshot, FactInventorySnapshot[on_hand_qty] * FactInventorySnapshot[unit_cost] ),
+        LastDate
+    )
+
+Avg Daily Usage Value 28d =
+VAR LastDate =
+    MAXX (
+        LASTNONBLANK ( DimDate[calendar_date], CALCULATE ( COUNTROWS ( FactInventorySnapshot ) ) ),
+        DimDate[calendar_date]
+    )
+RETURN
+    DIVIDE (
+        CALCULATE (
+            SUMX ( FactInventorySnapshot, FactInventorySnapshot[consumed_qty] * FactInventorySnapshot[unit_cost] ),
+            DATESINPERIOD ( DimDate[calendar_date], LastDate, -28, DAY )
+        ),
+        28
+    )
+
+// Value-based so it can be aggregated across materials with different units of measure
+Inventory Days of Supply = DIVIDE ( [Inventory On Hand Value], [Avg Daily Usage Value 28d] )
+
+Materials Below Safety Stock =
+VAR LastDate =
+    LASTNONBLANK ( DimDate[calendar_date], CALCULATE ( COUNTROWS ( FactInventorySnapshot ) ) )
+RETURN
+    CALCULATE ( SUM ( FactInventorySnapshot[below_safety_flag] ), LastDate )
+
+// ---------- [Supply Chain] ----------
+Supplier OTIF % =
+CALCULATE (
+    AVERAGEX ( FactSupplierDelivery, FactSupplierDelivery[on_time_flag] * FactSupplierDelivery[in_full_flag] ),
+    FactSupplierDelivery[status] = "RECEIVED"
+)
+
+// ---------- [Trend] ----------
+OEE % Rolling 28d =
+CALCULATE ( [OEE %], DATESINPERIOD ( DimDate[calendar_date], MAX ( DimDate[calendar_date] ), -28, DAY ) )
+
+OEE % Prior Month = CALCULATE ( [OEE %], DATEADD ( DimDate[calendar_date], -1, MONTH ) )
+
+OEE MoM pts = ( [OEE %] - [OEE % Prior Month] ) * 100
+
+// ---------- [AI Insights] batch-scored risk (gold.machine_risk_score) ----------
+Risk Threshold = SELECTEDVALUE ( 'Risk Threshold'[Risk Threshold Value], 0.73 )
+
+Machines At Risk =
+CALCULATE (
+    DISTINCTCOUNT ( FactMachineRiskScore[machine_id] ),
+    FILTER ( FactMachineRiskScore, FactMachineRiskScore[risk_score] >= [Risk Threshold] )
+)
+
+Max Risk Score = MAX ( FactMachineRiskScore[risk_score] )
+
+// ---------- RLS (defined in the model, shown here for review) ----------
+// Role "Plant Scoped" - table filter on DimPlant AND DimMachine (FactSensorHourly relates only to DimMachine):
+//   DimPlant[plant_id]   IN CALCULATETABLE ( VALUES ( SecurityUserPlant[plant_id] ), SecurityUserPlant[user_upn] = USERPRINCIPALNAME () )
+//   DimMachine[plant_id] IN CALCULATETABLE ( VALUES ( SecurityUserPlant[plant_id] ), SecurityUserPlant[user_upn] = USERPRINCIPALNAME () )
+// Role "Enterprise" - no filter (COO / supply chain / finance).
