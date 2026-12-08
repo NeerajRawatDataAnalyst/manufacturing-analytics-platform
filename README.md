@@ -8,7 +8,6 @@
 ![Delta Lake](https://img.shields.io/badge/Delta%20Lake-Medallion-00ADD4)
 ![PySpark](https://img.shields.io/badge/PySpark-ETL-E25A1C?logo=apachespark&logoColor=white)
 ![Power BI](https://img.shields.io/badge/Power%20BI-Direct%20Lake-F2C811?logo=powerbi&logoColor=black)
-![Tableau](https://img.shields.io/badge/Tableau-Coexistence-E97627?logo=tableau&logoColor=white)
 ![Python](https://img.shields.io/badge/Python-3.12-3776AB?logo=python&logoColor=white)
 ![Tests](https://img.shields.io/badge/pytest-57%20passed-brightgreen)
 
@@ -18,8 +17,8 @@
 
 A reference architecture and working demo for multi-plant manufacturing analytics. Hybrid ingestion (ADF
 self-hosted IR in the plant DMZ, IoT Edge to Fabric Real-Time Intelligence) feeds a Databricks Delta medallion;
-the gold star schema is served through OneLake to Power BI in Direct Lake mode and to Tableau via Fabric Warehouse
-views — **one copy of data, one metric contract**. A predictive-maintenance model (Databricks Feature Engineering +
+the gold star schema is served through OneLake to Power BI in Direct Lake mode, with Fabric Warehouse T-SQL views
+for ad-hoc SQL and downstream apps — **one copy of data, one metric contract**. A predictive-maintenance model (Databricks Feature Engineering +
 MLflow, champion/challenger) scores failure risk 48 h ahead.
 
 Everything that can run locally does: a deterministic generator (3 plants, 12 lines, 40 machines, 12 months),
@@ -60,7 +59,6 @@ flowchart LR
         OL["OneLake: shortcuts + lh_gold"]
         WH["Fabric Warehouse gold views"]
         PBI["Power BI (Direct Lake)"]
-        TAB["Tableau"]
         RTD["Real-Time Dashboard + Activator"]
     end
     SCADA --> EDGE --> EH --> KQL --> RTD
@@ -69,12 +67,12 @@ flowchart LR
     ERP --> ADF
     LND --> DBX --> OL
     OL --> PBI
-    OL --> WH --> TAB
+    OL --> WH --> SQLC["Analysts / downstream apps (T-SQL)"]
 ```
 
 - **Hot path (seconds):** OPC UA telemetry -> Event Hubs -> Eventstream -> Eventhouse; `series_decompose_anomalies` + Activator alerts.
 - **Warm path (15-60 min):** watermark copies via ADF SHIR -> Auto Loader Bronze -> Silver (DQ) -> Gold star -> features -> batch risk scoring.
-- **Serving:** OneLake shortcuts expose Databricks gold to Fabric; Direct Lake model for Power BI; Warehouse views for Tableau.
+- **Serving:** OneLake shortcuts expose Databricks gold to Fabric; Direct Lake model for Power BI; Warehouse T-SQL views for ad-hoc SQL and downstream apps.
 - Six architecture views (Business, Solution, Data, ETL, Analytics, Security): [`architecture/README.md`](architecture/README.md).
 
 ## Data Architecture
@@ -111,12 +109,12 @@ flowchart LR
     C["metrics/metric_definitions.yml"] -. CI contract .-> SM
     C -. CI contract .-> V
     SM --> P["6 Power BI pages"]
-    V --> T["Tableau plant-floor workbooks"]
+    V --> T["Ad-hoc SQL / downstream apps"]
     M["MLflow @champion"] --> RS["Risk scores"] --> SM
     SM --> FPK["Shift fact pack -> LLM summary (optional)"]
 ```
 
-The semantic model ([`powerbi/README.md`](powerbi/README.md)) and the Tableau views compute every KPI from the
+The semantic model ([`powerbi/README.md`](powerbi/README.md)) and the SQL gold views compute every KPI from the
 same additive columns; `python/tests/test_metric_definitions.py` fails the build if a governed metric is missing in
 DAX or in either gold-view dialect.
 
@@ -127,12 +125,12 @@ DAX or in either gold-view dialect.
 | OT ingestion | IoT Edge (OPC UA), Event Hubs, Fabric Eventstream | Outbound-only from the DMZ; standard industrial protocol |
 | Real-time store | Fabric Eventhouse (KQL) | Native time-series functions (`make-series`, `series_decompose_anomalies`), update policies, cheap hot cache |
 | Hybrid batch ingestion | Azure Data Factory + self-hosted IR | Mature on-prem SQL connector, watermark pattern, Key Vault integration |
-| Storage format | Delta Lake on ADLS / OneLake | ACID MERGE, time travel, one format read by Databricks, Fabric and Tableau |
+| Storage format | Delta Lake on ADLS / OneLake | ACID MERGE, time travel, one format read by Databricks and Fabric |
 | Engineering | Databricks (PySpark, Auto Loader, Unity Catalog) | Incremental ingestion, lineage, governance, job orchestration |
 | ML | Databricks Feature Engineering + MLflow (UC registry) | Point-in-time feature lookups, model lineage, alias-based champion/challenger |
-| Serving | OneLake shortcuts, Lakehouse, Fabric Warehouse | Zero-copy access to Databricks gold; T-SQL for Tableau/ad-hoc |
+| Serving | OneLake shortcuts, Lakehouse, Fabric Warehouse | Zero-copy access to Databricks gold; T-SQL for ad-hoc SQL and downstream apps |
 | Orchestration | Databricks Jobs (API 2.1) + Fabric Data pipeline | Job for compute DAG; Fabric pipeline gates Direct Lake framing on DQ |
-| BI | Power BI Direct Lake, Tableau | Import-free performance for enterprise; Tableau kept where it already works |
+| BI | Power BI Direct Lake | Import-free performance for enterprise reporting; RLS by plant |
 | Local reference | Python 3.12, pandas, scikit-learn, statsmodels, DuckDB, pytest | Reviewers can run every calculation without cloud accounts |
 
 ## Data Engineering
@@ -291,7 +289,7 @@ Report designs rendered from the demo's measured metrics on synthetic data; .pbi
 
 - **OT/IT segmentation (Purdue):** IoT Edge and SHIR sit in the L3.5 DMZ, outbound 443 only; no inbound path into L0-L3; analytics never writes back to control systems.
 - **Identity:** Entra ID groups + PIM; managed identities for ADF/Databricks; the single on-prem SQL credential lives in Key Vault.
-- **Data access:** Unity Catalog grants by layer; Fabric workspace roles + OneLake security; Power BI RLS by plant; Tableau read-only on `gold`.
+- **Data access:** Unity Catalog grants by layer; Fabric workspace roles + OneLake security; Power BI RLS by plant; read-only SQL access on the `gold` schema.
 - **Network:** private endpoints (ADLS, Key Vault, Event Hubs), Databricks VNet injection with no public IP, TLS enforced.
 - Details: [`docs/security.md`](docs/security.md).
 
@@ -309,12 +307,12 @@ Report designs rendered from the demo's measured metrics on synthetic data; .pbi
 | More plants | One SHIR + watermark rows per plant; reason-code harmonisation via master data; RLS automatically scoped |
 | More machines / higher frequency | Telemetry scales in Eventhouse; lakehouse stores hourly aggregates (40 -> 4,000 machines = 0.35M -> 35M rows/yr) |
 | More history | Delta partition pruning via clustering; Gold rebuild window bounded by `rebuild_days` |
-| More consumers | Direct Lake + separate prod BI capacity; Tableau on Warehouse views; no extract copies |
+| More consumers | Direct Lake + separate prod BI capacity; SQL consumers on Warehouse views; no extract copies |
 | More models | Feature table reused; UC registry aliases per model; batch scoring in the same job |
 
 ## Cost Optimization
 
-- One copy of gold data (OneLake shortcuts, Direct Lake, Tableau over views) — no import refresh compute.
+- One copy of gold data (OneLake shortcuts, Direct Lake, SQL over views) — no import refresh compute.
 - Job clusters with autoscale and spot-with-fallback for ETL; hourly `availableNow` instead of 24/7 streaming.
 - Telemetry retention tiers (30 d raw / 400 d clean / hourly forever) and a materialized hourly view.
 - Fabric dev/test capacity paused out of hours; FinOps tags and unit cost per machine. Details: [`docs/cost-optimization.md`](docs/cost-optimization.md).
@@ -378,7 +376,7 @@ Targets for a real deployment — none are measured results.
 ## Key Learnings & Design Decisions
 
 ### Technical
-- Store **additive minutes** in facts and compute ratios at query time — the only way OEE is right at every grain in DAX, SQL and Tableau.
+- Store **additive minutes** in facts and compute ratios at query time — the only way OEE is right at every grain in DAX and SQL.
 - Time-weighted quality keeps A x P x Q = OEE exact for mixed products; count-based scrap rate is reported separately.
 - Leakage control is designed in: trailing windows only, labels from CMMS report time, time-based split with an embargo equal to the horizon — and tested.
 
@@ -389,13 +387,13 @@ Targets for a real deployment — none are measured results.
 
 ### Governance
 - "Is it planned?" is master data (`oee_treatment`), not DAX logic — stewards can change policy with lineage and review.
-- A versioned metric contract tested in CI prevents Power BI and Tableau drifting apart.
+- A versioned metric contract tested in CI prevents the Power BI model and the SQL gold views drifting apart.
 - PM-as-planned vs PM-as-loss is published as a sensitivity (78.61% vs 78.07%) rather than argued.
 
 ### Stakeholder
 - Plant managers trust numbers they can reconcile: MES shift totals must equal the downtime log before anything publishes.
 - Show the minutes behind every percentage (loss waterfall) — conversations move from "your OEE is wrong" to "which loss do we attack".
-- Keep Tableau where engineers already use it; standardise the metric, not the tool.
+- Standardise the metric, not just the report: the same contract backs the Power BI model and the SQL views analysts query.
 
 ### Cost Optimization
 - Direct Lake + shortcuts remove import refresh and duplicate storage; hourly `availableNow` beats always-on streaming for warm data.
@@ -429,7 +427,6 @@ manufacturing-analytics-platform/
 ├── fabric/                           # KQL (RTI), Warehouse T-SQL gold views, data pipeline, maintenance notebook
 ├── powerbi/                          # measures.dax + semantic model / RLS / Direct Lake notes
 ├── pbix/README.md                    # report design specs (no binaries)
-├── tableau/README.md                 # coexistence + shared metric definitions
 ├── metrics/metric_definitions.yml    # metric contract tested in CI
 ├── sql/                              # star schema DDL, local loader, gold views, KPI queries, DQ checks (DuckDB)
 ├── python/                           # generator, OEE, predictive maintenance, SQL runner, shift summary, tests

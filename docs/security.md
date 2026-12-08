@@ -24,7 +24,7 @@ Design rules:
 | Databricks | Unity Catalog grants: `bronze`/`silver` engineers only; `gold` SELECT to BI service principals; `ml` to ML engineers |
 | Fabric | Workspace roles (Admin/Member restricted to platform team), OneLake security on `lh_gold`, item permissions for the semantic model |
 | Power BI | RLS role *Plant Scoped* on `DimPlant` and `DimMachine` via `SecurityUserPlant` + `USERPRINCIPALNAME()`; *Enterprise* role for COO/finance |
-| Tableau | Read-only login on `gold` schema; user filters from the same mapping |
+| Fabric Warehouse (SQL) | Read-only access on `gold` schema for analysts and downstream apps; plant scoping from the same mapping |
 
 ## Network and data protection
 

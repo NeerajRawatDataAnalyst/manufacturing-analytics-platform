@@ -1,4 +1,4 @@
-"""Metric-drift guard: every governed metric is implemented in DAX and in a gold view (Tableau source)."""
+"""Metric-drift guard: every governed metric is implemented in DAX and in a SQL gold view."""
 import re
 
 import yaml

@@ -6,7 +6,7 @@
 | 1. OEE MVP (pilot plant) | 6-8 weeks | MES + reason codes -> star schema; OEE, downtime Pareto, MTBF/MTTR; Executive + Operational pages; RLS | Plant manager uses the report in daily tier meetings; SQL vs DAX reconciliation < 0.1 pt |
 | 2. Reliability + telemetry | 6-8 weeks | IoT Edge + Eventhouse, anomaly detection, CMMS integration, feature table, PdM model in shadow mode | 8 weeks of shadow scoring with planner feedback |
 | 3. Supply chain + finance | 4-6 weeks | ERP inventory, supplier OTIF, days of supply, cost of downtime/scrap; Financial page | Finance signs off cost rates and Cost of Poor Performance |
-| 4. Scale-out | 2-4 weeks per plant | Remaining plants (SHIR per plant, reason-code harmonisation), Tableau coexistence certified sources | All plants on one metric contract |
+| 4. Scale-out | 2-4 weeks per plant | Remaining plants (SHIR per plant, reason-code harmonisation), certified Warehouse SQL views for analysts | All plants on one metric contract |
 | 5. AI expansion | ongoing | PdM in production (champion/challenger), forecast in planning, LLM shift summaries pilot | Model card metrics hold in production for 3 months |
 
 ## Known gaps in this reference implementation

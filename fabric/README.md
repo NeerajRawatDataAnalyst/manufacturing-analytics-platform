@@ -3,7 +3,7 @@
 | Path | Fabric item | Purpose |
 |---|---|---|
 | [`kql/sensor_telemetry.kql`](kql/sensor_telemetry.kql) | Eventhouse / KQL database | `SensorRaw` landing table + JSON mapping, update policy to `SensorClean`, hourly materialized view, `series_decompose_anomalies` detection, telemetry-silence check |
-| [`warehouse/gold_views.sql`](warehouse/gold_views.sql) | Warehouse (T-SQL) | Gold KPI views (OEE ratio-of-sums, Pareto, MTBF/MTTR, cost of losses, days of supply, OTIF, DQ gate) for Tableau and SQL consumers |
+| [`warehouse/gold_views.sql`](warehouse/gold_views.sql) | Warehouse (T-SQL) | Gold KPI views (OEE ratio-of-sums, Pareto, MTBF/MTTR, cost of losses, days of supply, OTIF, DQ gate) for ad-hoc SQL and downstream consumers |
 | [`pipelines/pl_gold_refresh.json`](pipelines/pl_gold_refresh.json) | Data pipeline | Databricks job -> V-Order maintenance -> DQ gate -> Direct Lake semantic model refresh |
 | [`notebooks/nb_table_maintenance.py`](notebooks/nb_table_maintenance.py) | Notebook | Copies hot gold tables from shortcuts into Fabric-owned, V-Ordered Delta |
 
@@ -31,4 +31,4 @@ against the target tenant's export before deployment (activity type names evolve
 | Guardrails | `fact_sensor_hourly` (~350k rows/yr at 40 machines, ~35M at 4,000) is the only table that approaches SKU row limits; raw telemetry stays in Eventhouse, the model holds hourly only |
 | Layout | V-Order + `OPTIMIZE` on Fabric-owned copies; Databricks liquid clustering on `date_key` keeps row groups date-pruned |
 | Relationships | Single-direction many-to-one; `DimDate` marked as date table; `SecurityUserPlant` disconnected and used only in RLS DAX |
-| Tableau coexistence | Tableau reads `wh_manufacturing.gold.*` views over the same Delta files - one copy of data, two engines, one metric contract (`metrics/metric_definitions.yml`) |
+| SQL serving layer | Analysts and downstream apps read `wh_manufacturing.gold.*` views over the same Delta files - one copy of data, one metric contract shared with the Power BI model (`metrics/metric_definitions.yml`) |

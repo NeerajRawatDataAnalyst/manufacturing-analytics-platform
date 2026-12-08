@@ -3,7 +3,7 @@
 ## Principles
 
 1. **One copy of gold data** - Databricks writes Delta once; Fabric reads it via OneLake shortcuts; Power BI uses
-   Direct Lake (no import refresh compute, no duplicated model storage); Tableau queries the same files via views.
+   Direct Lake (no import refresh compute, no duplicated model storage); Warehouse SQL views query the same files.
 2. **Right engine per latency** - seconds-level telemetry in Eventhouse (KQL), hourly batch in Databricks job
    clusters, interactive BI on Fabric capacity. Nothing streams 24/7 that only needs hourly freshness.
 3. **Aggregate early for telemetry** - raw tag values live 30 days in KQL; the lakehouse keeps hourly aggregates

@@ -1,5 +1,5 @@
-# Shared metric definitions - the single contract that Power BI (DAX), Tableau (gold views) and
-# Python/SQL must all implement identically. CI (python/tests/test_metric_definitions.py) fails if a
+# Shared metric definitions - the single contract shared by the Power BI semantic model (DAX),
+# the SQL gold views and Python - all must implement it identically. CI (python/tests/test_metric_definitions.py) fails if a
 # metric listed here has no implementation in powerbi/measures.dax or the referenced gold view.
 version: 1.0.0
 owner: Manufacturing Excellence (CI) office

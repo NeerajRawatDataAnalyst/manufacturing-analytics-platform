@@ -65,7 +65,6 @@ flowchart LR
         OL["OneLake (shortcuts + lh_gold)"]
         WH["Fabric Warehouse (gold views)"]
         PBI["Power BI (Direct Lake)"]
-        TAB["Tableau"]
         RTD["Real-Time Dashboard + Activator"]
     end
     ERP["ERP (cloud)"]
@@ -76,7 +75,7 @@ flowchart LR
     ERP --> ADF
     SCADA -- "hourly export" --> SHIR
     ADLS --> DBX --> OL
-    OL --> WH --> TAB
+    OL --> WH --> SQLC["Analysts / downstream apps (T-SQL)"]
     OL --> PBI
     KQL -- "OneLake availability" --> OL
 ```
@@ -157,7 +156,7 @@ flowchart LR
     SM --> R4["Trend Analysis"]
     SM --> R5["Forecasting"]
     SM --> R6["AI Insights"]
-    WV --> TB["Tableau plant-floor workbooks"]
+    WV --> TB["Ad-hoc SQL / downstream apps"]
     KQ["Eventhouse anomalies"] --> RT["Real-Time Dashboard / Activator alerts"]
     MLF["MLflow champion model"] --> SC["gold.fact_machine_risk_score"] --> SM
     SM --> LLM["Shift-summary fact pack -> LLM (optional, grounded)"]

@@ -20,7 +20,7 @@
 | Pages | Operational Analytics · Trend Analysis · drill-through "Machine 360" |
 | Key visuals | OEE by line × shift heat-map; downtime Pareto (bar = `Unplanned Downtime Minutes`, line = `Downtime Pareto Cumulative %`) with drill Level2 → Level3 reason; six-big-losses bar; MTBF/MTTR scatter by machine (bubble = failures); rolling 28-day OEE trend; scrap rate by product |
 | Measures | `OEE %`, `Downtime Rank`, `Downtime Pareto Cumulative %`, `MTBF (h)`, `MTTR (h)`, `Inherent Availability %`, `PM Compliance %`, `Scrap Rate %`, `OEE % Rolling 28d` |
-| Notes | Plant-floor near-real-time andon views stay in Tableau / Real-Time Dashboard (see `../tableau/README.md`); this report is shift-to-month analysis |
+| Notes | Plant-floor near-real-time andon views stay in the Fabric Real-Time Dashboard (Eventhouse); this report is shift-to-month analysis |
 
 ## 3. Forecasting_Dashboard
 

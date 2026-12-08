@@ -14,7 +14,7 @@ fail next?" from one trusted source.
 
 | Capability | What it delivers |
 |---|---|
-| One governed OEE | Availability x Performance x Quality from summed minutes and counts, identical in Power BI, Tableau, SQL and Python - enforced by an automated metric contract |
+| One governed OEE | Availability x Performance x Quality from summed minutes and counts, identical in Power BI, SQL and Python - enforced by an automated metric contract |
 | Downtime Pareto by reason code | Governed reason-code hierarchy, MES totals reconciled to the event log every load |
 | Predictive maintenance | 48-hour failure-risk score per machine from sensor trends, champion/challenger governed in MLflow |
 | Inventory & supplier visibility | Days of supply, below-safety alerts, supplier on-time-in-full |
@@ -23,7 +23,7 @@ fail next?" from one trusted source.
 
 **Technology:** Microsoft Fabric (OneLake, Lakehouse, Warehouse, Data Factory, Real-Time Intelligence), Databricks
 (Delta Lake, PySpark, Feature Engineering, MLflow), Azure Data Factory with a self-hosted integration runtime in the
-plant DMZ, Power BI in Direct Lake mode, Tableau retained for plant-floor analysis. OT networks stay protected: data
+plant DMZ, Power BI in Direct Lake mode, Fabric Warehouse SQL views for ad-hoc analysis. OT networks stay protected: data
 flows outbound only, and nothing in the cloud can write back to control systems.
 
 ## What the demo shows (measured on synthetic data)

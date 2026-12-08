@@ -1,6 +1,6 @@
 -- =====================================================================================
 -- Gold KPI views (DuckDB dialect; T-SQL twins in fabric/warehouse/gold_views.sql).
--- These views ARE the shared metric layer consumed by Tableau (plant floor) and used as the
+-- These views ARE the shared metric layer queried by analysts (ad-hoc SQL) and used as the
 -- reconciliation reference for the Power BI semantic model. Rule: ratio of sums, never avg of %.
 -- =====================================================================================
 

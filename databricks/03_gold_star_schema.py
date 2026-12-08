@@ -1,6 +1,6 @@
 # Databricks notebook source
 # MAGIC %md
-# MAGIC # 03 - Gold star schema (Direct Lake / Tableau serving layer)
+# MAGIC # 03 - Gold star schema (Direct Lake / SQL serving layer)
 # MAGIC Builds the conformed star defined in `sql/01_star_schema_ddl.sql` from Silver:
 # MAGIC `FactProduction`, `FactDowntime`, `FactSensorHourly`, `FactInventorySnapshot`, `FactSupplierDelivery`,
 # MAGIC `FactMaintenanceWorkOrder` + `DimDate`, `DimPlant`, `DimLine`, `DimMachine`, `DimShift`, `DimProduct`,
@@ -128,7 +128,7 @@ merge_window(S("maintenance_work_order").drop("_ingest_ts"), "fact_maintenance_w
 
 # COMMAND ----------
 
-# Layout maintenance: liquid clustering on the columns Direct Lake / Tableau filter on most.
+# Layout maintenance: liquid clustering on the columns Direct Lake / SQL views filter on most.
 for t, cols in {"fact_production": "date_key, plant_id", "fact_downtime": "date_key, reason_code",
                 "fact_sensor_hourly": "date_key, machine_id"}.items():
     spark.sql(f"ALTER TABLE {catalog}.gold.{t} CLUSTER BY ({cols})")

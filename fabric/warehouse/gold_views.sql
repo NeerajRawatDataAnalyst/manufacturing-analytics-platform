@@ -1,7 +1,7 @@
 -- =====================================================================================
 -- Fabric Warehouse (wh_manufacturing) - T-SQL gold views over the Gold Lakehouse tables.
 -- Cross-database query: lh_gold.dbo.<table> is the Gold Lakehouse SQL analytics endpoint.
--- Consumers: Tableau (plant floor, via TDS/SQL endpoint), ad-hoc SQL, reconciliation jobs.
+-- Consumers: analysts (ad-hoc SQL via the SQL endpoint), downstream apps, reconciliation jobs.
 -- Power BI uses Direct Lake on the same Delta tables, with identical definitions in DAX.
 -- Rule: ratio of SUMS; never AVG() of a percentage.
 -- =====================================================================================
@@ -28,7 +28,7 @@ FROM    lh_gold.dbo.fact_production AS f
 GROUP BY f.date_key, f.shift_code, f.plant_id, f.line_id, f.machine_id;
 GO
 
--- Line x day OEE re-aggregated from minutes (what Tableau plant-floor trend views read)
+-- Line x day OEE re-aggregated from minutes (what plant-floor SQL trend queries read)
 CREATE OR ALTER VIEW gold.vw_oee_line_daily AS
 SELECT  d.calendar_date, f.plant_id, f.line_id,
         SUM(f.planned_production_minutes) AS planned_production_minutes,
@@ -156,7 +156,7 @@ FROM   lh_gold.dbo.fact_inventory_snapshot WHERE on_hand_qty < 0
 HAVING COUNT(*) > 0;
 GO
 
--- Tableau / reconciliation helper: plant x month KPI snapshot with additive columns exposed
+-- SQL / reconciliation helper: plant x month KPI snapshot with additive columns exposed
 CREATE OR ALTER VIEW gold.vw_kpi_plant_monthly AS
 SELECT  d.[year], d.[month], f.plant_id,
         SUM(f.planned_production_minutes) AS planned_production_minutes,
